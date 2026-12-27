@@ -1,0 +1,10 @@
+#!/bin/sh
+# llvm-objcopy; an object made from raw data gets the o32 MIPS I
+# flags (e_flags 0x1000) that lld checks against the rest
+"$LLVM_BIN/llvm-objcopy" "$@" || exit 1
+for last; do :; done
+case " $* " in
+    *" -I binary "*)
+        printf '\000\020\000\000' |
+            dd of="$last" bs=1 seek=36 conv=notrunc 2>/dev/null ;;
+esac

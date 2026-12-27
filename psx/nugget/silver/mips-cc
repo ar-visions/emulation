@@ -1,0 +1,14 @@
+#!/bin/sh
+# clang for the R3000: the two GCC-only flags nugget passes go,
+# and no trap after a divide: teq is MIPS II
+here="$(cd "$(dirname "$0")" && pwd)"
+for arg; do
+    shift
+    case "$arg" in
+        -mno-shared|-mno-llsc) ;;
+        *) set -- "$@" "$arg" ;;
+    esac
+done
+exec "$LLVM_BIN/clang" --target=mipsel-linux-gnu -fuse-ld=lld \
+    -mno-check-zero-division \
+    -include "$here/mips1.h" "$@"
